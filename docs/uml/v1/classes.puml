@@ -1,0 +1,51 @@
+@startuml
+hide empty members
+abstract class Usuario {
+  nome
+  email
+  entrar(email, senha)
+}
+class Aluno
+class Professor
+class Secretaria {
+  gerarCurriculo(semestre)
+  encerrarPeriodo(semestre)
+}
+class Curso {
+  nome
+  creditos
+}
+class Disciplina {
+  codigo
+  nome
+  creditos
+}
+class Semestre {
+  nome
+  inicioMatriculas
+  fimMatriculas
+}
+class Oferta {
+  situacao
+}
+class Matricula {
+  opcao
+  matricular(oferta, opcao)
+  cancelar()
+}
+class SistemaDeCobrancas {
+  notificar(aluno, semestre)
+}
+Usuario <|-- Aluno
+Usuario <|-- Professor
+Usuario <|-- Secretaria
+Curso "1" -- "0..*" Aluno
+Curso "1" -- "0..*" Disciplina
+Disciplina "1" -- "0..*" Oferta
+Semestre "1" -- "0..*" Oferta
+Professor "1" -- "0..*" Oferta
+Aluno "1" -- "0..*" Matricula
+Oferta "1" -- "0..60" Matricula
+Secretaria ..> Semestre
+Matricula ..> SistemaDeCobrancas
+@enduml
