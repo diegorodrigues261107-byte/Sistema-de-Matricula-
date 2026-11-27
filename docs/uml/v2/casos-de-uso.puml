@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+actor Aluno
+actor Professor
+actor Secretaria
+actor "Supabase Cron" as Cron
+actor "Sistema de cobranças" as Cobrancas
+rectangle "Sistema de Matrículas" {
+  usecase "Entrar com e-mail e senha" as Login
+  usecase "Consultar ofertas e escolhas" as Consultar
+  usecase "Matricular-se em uma oferta" as Matricular
+  usecase "Cancelar matrícula" as Cancelar
+  usecase "Consultar alunos das próprias turmas" as Lista
+  usecase "Manter cursos e disciplinas" as Cadastros
+  usecase "Vincular e manter perfis acadêmicos" as Perfis
+  usecase "Definir período e montar currículo" as Curriculo
+  usecase "Apurar turmas ao fim do período" as Encerrar
+  usecase "Gerar notificação de cobrança" as Notificar
+  usecase "Receber e confirmar notificações" as Receber
+  usecase "Consultar histórico de notificações" as Historico
+}
+Aluno -- Login
+Professor -- Login
+Secretaria -- Login
+Aluno -- Consultar
+Aluno -- Matricular
+Aluno -- Cancelar
+Professor -- Lista
+Secretaria -- Cadastros
+Secretaria -- Perfis
+Secretaria -- Curriculo
+Secretaria -- Encerrar
+Secretaria -- Historico
+Cron -- Encerrar
+Cobrancas -- Receber
+Matricular ..> Notificar : <<include>>
+Cancelar ..> Notificar : <<include>>
+Encerrar ..> Notificar : <<include>>
+note bottom of Login
+  Supabase Auth valida a senha.
+  Os painéis exigem um perfil acadêmico.
+end note
+note bottom of Matricular
+  Até 4 primeiras opções e 2 optativas.
+  Até 60 alunos por oferta.
+end note
+note bottom of Encerrar
+  3 ou mais inscritos: oferta ativa.
+  Menos de 3: oferta cancelada.
+end note
+@enduml

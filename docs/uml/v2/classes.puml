@@ -1,0 +1,116 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+package "Domínio PostgreSQL (schema matriculas)" {
+  class Perfil {
+    id: UUID
+    nome: String
+    papel: Papel
+    curso_id: Long?
+  }
+  class Curso {
+    id: Long
+    nome: String
+    creditos: Integer
+  }
+  class Disciplina {
+    id: Long
+    codigo: String
+    nome: String
+    creditos: Integer
+  }
+  class Semestre {
+    id: Long
+    nome: String
+    inicio: Instant
+    fim: Instant
+    fechado_em: Instant?
+  }
+  class Oferta {
+    id: Long
+    situacao: Situacao
+  }
+  class Inscricao {
+    aluno_id: UUID
+    oferta_id: Long
+    opcao: Opcao
+    criada_em: Instant
+  }
+  class EventoCobranca {
+    id: Long
+    tipo: TipoEvento
+    disciplinas: JSON
+    criado_em: Instant
+    recebido_em: Instant?
+  }
+  enum Papel {
+    aluno
+    professor
+    secretaria
+  }
+  enum Situacao {
+    pendente
+    ativa
+    cancelada
+  }
+  enum Opcao {
+    primeira
+    optativa
+  }
+  enum TipoEvento {
+    atualizacao
+    fechamento
+  }
+}
+package "Módulos JavaScript" {
+  class Autenticacao {
+    entrar(email, senha)
+    sessao()
+    sair()
+  }
+  class ApiAcademica {
+    perfil()
+    painel(papel, semestre)
+    chamar(nome, parametros)
+  }
+  class Matriculas {
+    matricular(ofertaId, opcao)
+    cancelar(ofertaId)
+  }
+  class Secretaria {
+    salvarCurso(id, nome, creditos)
+    salvarDisciplina(id, curso, codigo, nome, creditos)
+    salvarPessoa(email, nome, papel, curso)
+    salvarSemestre(id, nome, inicio, fim)
+    salvarOferta(id, semestre, disciplina, professor)
+    removerOferta(ofertaId)
+    encerrarPeriodo(semestreId)
+  }
+}
+class "Conta de Auth" as Conta <<auth.users>>
+class "RPCs acadêmicas" as RPC <<public>>
+class "Consumidor de cobranças" as Consumidor
+Conta "1" -- "0..1" Perfil
+Curso "0..1" -- "0..*" Perfil : aluno
+Curso "1" -- "0..*" Disciplina
+Disciplina "1" -- "0..*" Oferta
+Semestre "1" -- "0..*" Oferta
+Perfil "1" -- "0..*" Oferta : professor
+Perfil "1" -- "0..*" Inscricao : aluno
+Oferta "1" -- "0..60" Inscricao
+Perfil "1" -- "0..*" EventoCobranca : aluno
+Semestre "1" -- "0..*" EventoCobranca
+Perfil ..> Papel
+Oferta ..> Situacao
+Inscricao ..> Opcao
+EventoCobranca ..> TipoEvento
+Autenticacao ..> Conta : Supabase Auth
+Matriculas --> ApiAcademica
+Secretaria --> ApiAcademica
+ApiAcademica ..> RPC : supabase-js
+RPC ..> Perfil : acesso
+RPC ..> Semestre : currículo e apuração
+RPC ..> Inscricao : matrícula
+RPC ..> EventoCobranca : publica e confirma
+Consumidor ..> RPC : serviço
+@enduml

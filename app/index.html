@@ -3,18 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Portal acadêmico para consultar disciplinas e gerenciar matrículas.">
   <title>Sistema de Matrículas</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="icon" href="./logo.png" type="image/png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
   <link rel="stylesheet" href="./css/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+  <script type="module" src="./js/app.js"></script>
 </head>
 <body>
-  <main class="container py-5">
-    <h1>Sistema de Matrículas</h1>
-    <section id="login"><h2>Acesso ao sistema</h2></section>
-    <section id="aluno" hidden><h2>Disciplinas e matrículas</h2></section>
-    <section id="professor" hidden><h2>Turmas e alunos</h2></section>
-    <section id="secretaria" hidden><h2>Currículo e cadastros</h2></section>
+  <header class="topbar">
+    <div class="container app-container d-flex align-items-center justify-content-between gap-3">
+      <div class="brand">
+        <img src="./logo.png" alt="" width="38" height="38">
+        <span>Sistema de Matrículas<small>Portal acadêmico</small></span>
+      </div>
+      <div id="sessao" class="session-info" hidden>
+        <span id="sessao-nome" class="session-name text-truncate"></span>
+        <button type="button" id="sair" class="btn btn-outline-light btn-sm">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container app-container">
+    <section id="login" class="login-layout" aria-labelledby="login-titulo">
+      <div class="login-intro">
+        <div>
+          <h1>Seu semestre<br> começa aqui.</h1>
+          <p>Consulte disciplinas, acompanhe suas turmas e organize as matrículas do semestre.</p>
+        </div>
+        <div class="login-audience">
+          <span>Alunos</span><span>Professores</span><span>Secretaria</span>
+        </div>
+      </div>
+      <div class="login-form-wrap">
+        <form id="form-login" class="login-form">
+          <h2 id="login-titulo">Acesse sua conta</h2>
+          <p class="text-secondary mb-4">Entre com o e-mail cadastrado na universidade.</p>
+          <div id="login-aviso" class="alert" role="status" hidden></div>
+          <div class="mb-3">
+            <label class="form-label" for="email">E-mail</label>
+            <input id="email" name="email" class="form-control" type="email" autocomplete="username" required>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="senha">Senha</label>
+            <input id="senha" name="senha" class="form-control" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn-primary w-100" type="submit" disabled>Entrar</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="painel" class="dashboard" aria-labelledby="painel-titulo" hidden>
+      <div class="dashboard-heading">
+        <div>
+          <span id="perfil-papel" class="kicker"></span>
+          <h1 id="painel-titulo" tabindex="-1"></h1>
+        </div>
+        <div id="seletor-wrap" class="semester-picker" hidden>
+          <label for="semestre" class="form-label">Semestre</label>
+          <select id="semestre" class="form-select"></select>
+        </div>
+      </div>
+      <div id="painel-aviso" class="alert" role="status" hidden></div>
+      <div id="periodo"></div>
+      <div id="conteudo" aria-busy="false"></div>
+    </section>
   </main>
-  <script type="module" src="./js/servicos.js"></script>
+
+  <dialog id="editor" class="editor" aria-labelledby="editor-titulo">
+    <form id="form-editor">
+      <div class="editor-header">
+        <h2 id="editor-titulo"></h2>
+        <button type="button" id="fechar-editor" class="btn-close" aria-label="Fechar"></button>
+      </div>
+      <div class="editor-body">
+        <div id="editor-aviso" class="alert alert-danger" role="alert" hidden></div>
+        <p id="editor-ajuda" class="text-secondary" hidden></p>
+        <div id="editor-campos"></div>
+      </div>
+      <div class="editor-footer">
+        <button type="button" id="cancelar-editor" class="btn btn-light">Voltar</button>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
