@@ -102,7 +102,7 @@ Para apresentar com dados de exemplo, crie as contas confirmadas `secretaria@exe
 
 ### Configuração do navegador
 
-Em [app/js/config.js](app/js/config.js), preencha `supabaseUrl` com a URL do projeto e `supabasePublicKey` com a chave pública `publishable` ou `anon` disponível no painel do Supabase. O módulo é servido ao navegador e aceita apenas chaves públicas.
+O repositório já está configurado para o projeto Supabase do laboratório. Para conectar outro projeto, atualize `supabaseUrl` e `supabasePublicKey` em [app/js/config.js](app/js/config.js). Use a URL do projeto e a chave pública `publishable` ou `anon` do painel do Supabase.
 
 ### Como executar a aplicação
 
